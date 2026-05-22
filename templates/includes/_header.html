@@ -1,0 +1,60 @@
+<nav class="bg-slate-900 text-white w-full z-50 top-0 left-0">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+        <a href="{% url 'index' %}" class="text-2xl font-bold tracking-tight text-blue-400">
+            HARDWARE<span class="text-white">SHOP</span>
+        </a>
+
+        <div class="hidden md:flex space-x-8">
+            <a href="{% url 'index' %}" class="hover:text-blue-400 transition">Каталог</a>
+
+            {% if user.is_authenticated %}
+                {% if user.profile.role == 'manager' %}
+                    <a href="{% url 'manager_dashboard' %}" class="text-green-400 hover:text-green-300 font-medium transition">Панель Менеджера</a>
+                {% else %}
+                    <a href="{% url 'my_orders' %}" class="text-blue-400 hover:text-blue-300 font-medium transition">Мої замовлення</a>
+                    <a href="{% url 'create_order' %}" class="hover:text-blue-400 transition">Оформити замовлення</a>
+                {% endif %}
+            {% endif %}
+
+            <a href="#" class="hover:text-blue-400 transition">Конфігуратор</a>
+            <a href="#" class="hover:text-blue-400 transition">Гарантія</a>
+        </div>
+
+        <div class="flex items-center space-x-5">
+            <a href="{% url 'cart' %}" class="relative group">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 group-hover:text-blue-400 transition" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span class="absolute -top-2 -right-2 bg-blue-600 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
+                    {{ request.session.cart.keys|length|default:"0" }}
+                </span>
+            </a>
+
+            {% if user.is_authenticated %}
+                <div class="flex items-center space-x-4 border-l border-slate-700 pl-5">
+                    <div class="text-right hidden sm:block">
+                        <span class="block text-sm font-medium text-slate-200">{{ user.username }}</span>
+                        <span class="block text-[10px] text-slate-400 uppercase tracking-wider">
+                            {% if user.profile.role == 'manager' %}Менеджер{% else %}Покупець{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="h-8 w-8 bg-blue-500 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-inner" title="Профіль: {{ user.username }}">
+                        {{ user.username|slice:":2"|upper }}
+                    </div>
+
+                    <form action="{% url 'logout' %}" method="post" class="inline m-0 p-0">
+                        {% csrf_token %}
+                        <button type="submit" class="text-xs text-red-400 hover:text-red-300 transition underline cursor-pointer ml-2">
+                            Вихід
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <button @click="loginOpen = true" class="text-sm font-medium hover:text-blue-400 transition bg-slate-800 px-4 py-2 rounded-lg hover:bg-slate-700">
+                    Войти
+                </button>
+            {% endif %}
+        </div>
+    </div>
+</nav>

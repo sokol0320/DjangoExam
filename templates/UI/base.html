@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+{% load static %}
+
+<html lang="uk" class="h-full">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Магазин комплектующих{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body x-data="{ loginOpen: false }" class="bg-gray-50 m-0 p-0 flex flex-col min-h-screen">
+{% include 'includes/_header.html' %}
+
+    <main class="flex-grow container mx-auto px-4 py-8">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    {% include 'includes/_footer.html' %}
+    {% include 'includes/_login_modal.html' %}
+    {% block scripts %}{% endblock %}
+<style>[x-cloak] { display: none !important; }</style>
+</body>
+</html>

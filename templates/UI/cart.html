@@ -1,0 +1,68 @@
+﻿{% extends 'UI/base.html' %}
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+    <h1 class="text-3xl font-bold text-gray-900 mb-6">Ваш кошик</h1>
+
+    {% if cart_items %}
+        <div class="overflow-x-auto mb-8 border border-gray-200 rounded-lg">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 text-gray-600 text-sm">
+                    <tr>
+                        <th class="p-4">Товар</th>
+                        <th class="p-4 text-center">Кількість</th>
+                        <th class="p-4 text-right">Сума</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for c in cart_items %}
+                    <tr>
+                        <td class="p-4 font-medium text-gray-900">{{ c.item.title }}</td>
+                        <td class="p-4">
+                            <div class="flex items-center justify-center space-x-3">
+                                <form action="{% url 'update_cart' c.item.pk 'dec' %}" method="post" class="m-0">
+                                    {% csrf_token %}
+                                    <button class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full hover:bg-gray-200 transition font-bold text-gray-600">-</button>
+                                </form>
+
+                                <span class="font-bold text-lg w-6 text-center">{{ c.quantity }}</span>
+
+                                <form action="{% url 'update_cart' c.item.pk 'inc' %}" method="post" class="m-0">
+                                    {% csrf_token %}
+                                    <button class="w-8 h-8 flex items-center justify-center bg-gray-100 rounded-full hover:bg-gray-200 transition font-bold text-gray-600">+</button>
+                                </form>
+
+                                <form action="{% url 'update_cart' c.item.pk 'remove' %}" method="post" class="m-0 ml-4">
+                                    {% csrf_token %}
+                                    <button class="text-xs text-red-500 hover:underline">Видалити</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td class="p-4 text-right font-bold text-slate-800">{{ c.subtotal }} ₴</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="flex justify-between items-center bg-slate-50 p-6 rounded-lg border border-slate-100 mb-8">
+            <span class="text-xl font-medium text-slate-600">Разом до сплати:</span>
+            <span class="text-3xl font-bold text-slate-900">{{ total_price }} ₴</span>
+        </div>
+
+        <div class="flex justify-end space-x-4">
+            <a href="{% url 'index' %}" class="px-6 py-3 rounded-lg text-gray-600 font-medium hover:bg-gray-100 transition">Продовжити покупки</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_order' %}" class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 shadow-lg shadow-blue-200 font-semibold transition">Оформити замовлення</a>
+            {% else %}
+                <button @click="loginOpen = true" class="px-8 py-3 bg-slate-800 text-white rounded-lg hover:bg-slate-700 shadow-lg font-semibold transition">Увійдіть для оформлення</button>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <p class="text-gray-500 mb-6 text-lg">Ваш кошик порожній.</p>
+            <a href="{% url 'index' %}" class="text-blue-600 hover:underline font-medium">Повернутися до каталогу ПК компонентів</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

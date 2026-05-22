@@ -1,0 +1,65 @@
+﻿{% extends 'UI/base.html' %}
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md border border-gray-100">
+    <div class="flex justify-between items-center mb-6 pb-6 border-b border-gray-100">
+        <h2 class="text-3xl font-bold text-gray-900">Замовлення №{{ order.id }}</h2>
+        <span class="px-4 py-2 bg-yellow-100 text-yellow-800 rounded-lg text-sm font-bold uppercase tracking-wider">
+            Статус: {{ order.get_status_display }}
+        </span>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Покупець</p>
+            <p class="font-medium text-gray-900 text-lg">{{ order.customer.username }}</p>
+        </div>
+        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Дата оформлення</p>
+            <p class="font-medium text-gray-900 text-lg">{{ order.created_at|date:"d.m.Y H:i" }}</p>
+        </div>
+        <div class="col-span-1 md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
+            <p class="text-xs text-gray-500 uppercase tracking-wider font-semibold mb-1">Коментар / Доставка</p>
+            <p class="font-medium text-gray-900">{{ order.comment|default:"Коментар відсутній" }}</p>
+        </div>
+    </div>
+
+    <h3 class="text-xl font-bold text-gray-900 mb-4">Комплектуючі у замовленні:</h3>
+    <div class="rounded-lg border border-gray-200 overflow-hidden mb-8">
+        <table class="w-full text-left">
+            <thead class="bg-slate-800 text-white text-sm">
+                <tr>
+                    <th class="p-4">Найменування товару</th>
+                    <th class="p-4 text-center">Кількість</th>
+                    <th class="p-4 text-right">Ціна за од.</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for order_item in order.items.all %}
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="p-4 font-medium text-gray-900 flex items-center gap-4">
+                        {% if order_item.item.image %}
+                            <img src="{{ order_item.item.image.url }}" class="w-12 h-12 object-cover rounded shadow-sm">
+                        {% endif %}
+                        {{ order_item.item.title }}
+                    </td>
+                    <td class="p-4 text-center font-bold text-slate-700">{{ order_item.quantity }} шт.</td>
+                    <td class="p-4 text-right font-medium text-slate-700">{{ order_item.item.price }} ₴</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="p-4 text-center text-gray-500">Товарів немає.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="flex space-x-4">
+        {% if user.profile.role == 'manager' %}
+            <a href="{% url 'manager_dashboard' %}" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium">← Всі замовлення</a>
+        {% else %}
+            <a href="{% url 'my_orders' %}" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition font-medium">← Назад до кабінету</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

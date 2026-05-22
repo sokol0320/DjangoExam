@@ -1,0 +1,35 @@
+﻿{% extends 'UI/base.html' %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Мої замовлення ПК компонентів</h1>
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-100 text-gray-700 text-sm font-semibold">
+                    <th class="p-4">Товар</th>
+                    <th class="p-4">Менеджер</th>
+                    <th class="p-4">Статус</th>
+                    <th class="p-4">Дії</th>
+                </tr>
+            </thead>
+            <tbody class="text-gray-600 text-sm">
+                {% for order in orders %}
+                    <tr class="border-b border-gray-100 hover:bg-gray-50">
+                        <td class="p-4 font-medium text-gray-900">{{ order.item.title }}</td>
+                        <td class="p-4">{{ order.assigned_manager.username|default:"Пошук менеджера" }}</td>
+                        <td class="p-4"><span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded">{{ order.get_status_display }}</span></td>
+                        <td class="p-4">
+                            <a href="{% url 'edit_order' order.pk %}" class="text-indigo-600 hover:text-indigo-900">Редагувати</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4" class="p-4 text-center text-gray-500">Ви ще не робили замовлень.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
